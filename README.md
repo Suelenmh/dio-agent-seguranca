@@ -57,6 +57,7 @@ Fale naturalmente, com as suas palavras. Nas primeiras vezes, vale usar um dos [
 | [Pesquisa na web](skills/web-search/SKILL.md) | Responde dúvidas atuais (versões, lançamentos, mercado) com fontes citadas | "Qual a versão estável do Node hoje?" |
 | [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Dá feedback sobre o seu portfólio e GitHub antes de buscar vagas | "O que falta no meu GitHub para uma vaga júnior?" |
 | [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Ajuda você a escolher o próximo passo na Carreira AI Builder | "Qual Formação AI Builder combina comigo?" |
+| [Análise de vulnerabilidades](skills/vulnerability-analysis/SKILL.md) | Analisa código ou cenários de segurança: entende o contexto, avalia o risco e orienta a correção | "Tenho um servidor Ubuntu de laboratório exposto na internet. Quero avaliar a segurança dele." |
 
 A pesquisa na web usa a busca do seu harness. Se ele não tiver busca própria, veja [como conectar o You.com](docs/youcom-mcp.md), que tem uma opção gratuita.
 
@@ -103,6 +104,15 @@ Quero escolher meu próximo passo na Carreira AI Builder.
 - Meu objetivo: [ex: mudar de carreira, tirar uma ideia do papel]
 ```
 
+**🛡️ Análise de vulnerabilidades**
+
+```
+Quero avaliar a segurança de [um código, um servidor ou um sistema] de laboratório.
+- O que é e o que faz: [ex: login em Python, servidor Ubuntu com Apache]
+- Está exposto à internet: [sim, não, não sei]
+- Que dados ele trata: [ex: nenhum dado real, usuários de teste]
+```
+
 ---
 
 ## 🔄 Mantenha o DIO Agent atualizado
@@ -118,10 +128,12 @@ dio-agent/
 ├── README.md                Este guia
 ├── AGENTS.md                Definição do agente (lida pelo harness)
 ├── CLAUDE.md                Atalho para o Claude Code
+├── app.py                   Login de laboratório (primeiro vulnerável, depois corrigido)
 ├── agent/
 │   ├── persona.md           A personalidade e o tom do agente
-│   └── knowledge/           O que o agente sabe sobre a DIO
+│   └── knowledge/           O que o agente sabe sobre a DIO e sobre segurança
 ├── skills/                  Uma pasta por skill, cada uma com o seu SKILL.md
+├── prints/                  Evidências do desafio de segurança
 └── docs/
     ├── glossary.md          Glossário de termos
     └── youcom-mcp.md        Como conectar a busca do You.com
@@ -140,3 +152,61 @@ Tem uma ideia de skill? Veja [como criar uma skill](skills/README.md) e abra um 
 O DIO Agent foi criado para acompanhar você nos Bootcamps e Formações da DIO. A ideia é simples: aprender na era da IA fica mais fácil quando você tem um mentor disponível a qualquer hora.
 
 Bons estudos, e vem com a gente. 🚀
+
+---
+
+# 🛡️ Evolução: DIO Agent mentor de cibersegurança
+
+Entrega do Desafio de Projeto da DIO: evolução do DIO Agent para analisar vulnerabilidades como um profissional de segurança faria, usando apenas arquivos Markdown (nenhum modelo foi treinado).
+
+## A especialização
+
+O agente agora conduz análises de segurança: entende o contexto antes de agir, avalia impacto, probabilidade e severidade e orienta a correção sem entregar a resposta pronta.
+
+Escolhi essa melhoria porque um bom analista não responde direto: pergunta primeiro, mede o risco e ensina o porquê. Um chat genérico costuma despejar comandos sem saber o que roda no servidor; o DIO Agent evoluído faz o contrário.
+
+## Arquivos criados ou alterados
+
+- [`skills/vulnerability-analysis/SKILL.md`](skills/vulnerability-analysis/SKILL.md): o roteiro que o agente segue.
+- [`skills/vulnerability-analysis/README.md`](skills/vulnerability-analysis/README.md): explicação da skill para pessoas.
+- [`agent/knowledge/security-basics.md`](agent/knowledge/security-basics.md): conceitos de segurança (vulnerabilidade, ameaça, risco, tríade CIA, boas práticas).
+- [`agent/persona.md`](agent/persona.md): nova seção "Quando o assunto é segurança".
+- [`AGENTS.md`](AGENTS.md): nova linha na tabela de skills e na base de conhecimento.
+- `README.md`: nova linha na tabela de skills e esta seção.
+- [`app.py`](app.py): login de laboratório, primeiro vulnerável a SQL Injection e depois corrigido com consulta parametrizada.
+- [`prints/`](prints/): evidências do processo.
+
+## Como rodar o agente
+
+1. Instale o Hermes seguindo a [documentação oficial](https://hermes-agent.nousresearch.com/docs).
+2. Clone este repositório e abra um terminal **dentro da pasta do projeto** (aberto em outro lugar, o Hermes não encontra os arquivos).
+3. Digite `hermes` e converse com o agente.
+
+Exemplo de pergunta para testar a skill:
+
+> Tenho um servidor Ubuntu de laboratório exposto na internet. Quero avaliar a segurança dele.
+
+O agente pergunta o contexto antes de sugerir qualquer comando.
+
+## Como foi o processo
+
+1. Criei o `app.py` com um login que monta o SQL juntando o que a pessoa digita.
+2. Testei o ataque `admin' --` com uma senha inventada: o login passou (SQL Injection).
+3. Pedi ao agente uma análise: ele apontou a falha e citou a técnica **T1190** do MITRE ATT&CK.
+4. Corrigi com consulta parametrizada e validei: o mesmo ataque passou a dar "Login negado".
+5. Pedi uma nova varredura e o agente confirmou a mitigação.
+6. Ensinei a habilidade ao agente com skill, conhecimento, persona e registro no `AGENTS.md`.
+7. Testei o agente evoluído e comparei com um chat genérico.
+
+## Evidências
+
+1. `prints/01-teste-falha.png`: `admin' --` com senha inventada dá Login OK (SQL Injection).
+2. `prints/02-analise-agente.png`: análise do agente (SQL Injection, MITRE T1190).
+3. `prints/03-teste-corrigido.png`: após a correção, o mesmo ataque dá Login negado.
+4. `prints/04-nova-varredura.png`: o agente confirma a mitigação.
+5. `prints/05-conversa-skill.png`: o agente lê a skill e pergunta o contexto antes de sugerir comandos.
+6. `prints/06-chat-generico.png`: a mesma pergunta num chat genérico, que já sai com comandos sem perguntar o contexto.
+
+## Observações
+
+Todos os testes foram feitos só em código local, de laboratório. Pontos a melhorar no `app.py`: guardar a senha com hash (por exemplo, bcrypt) e não deixar credencial fixa no código.
